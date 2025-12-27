@@ -21,16 +21,20 @@ export default function DoctorLanding() {
   const scrollToImage = (index: number) => {
     setCurrentImageIndex(index);
     // Scroll su mobile
-    if (carouselRef.current && window.innerWidth < 768) {
-      isScrollingProgrammatically.current = true;
-      const scrollWidth = carouselRef.current.scrollWidth / carouselImages.length;
-      carouselRef.current.scrollTo({
-        left: scrollWidth * index,
-        behavior: 'smooth'
-      });
-      setTimeout(() => {
-        isScrollingProgrammatically.current = false;
-      }, 500);
+    if (carouselRef.current) {
+      const isMobile = window.innerWidth < 768;
+      if (isMobile) {
+        isScrollingProgrammatically.current = true;
+        const container = carouselRef.current;
+        const itemWidth = container.offsetWidth;
+        container.scrollTo({
+          left: itemWidth * index,
+          behavior: 'smooth'
+        });
+        setTimeout(() => {
+          isScrollingProgrammatically.current = false;
+        }, 600);
+      }
     }
   };
 
@@ -93,7 +97,7 @@ export default function DoctorLanding() {
               {/* Mobile: Horizontal Scroll */}
               <div 
                 ref={carouselRef}
-                className="md:hidden overflow-x-auto snap-x snap-mandatory scrollbar-hide flex gap-0"
+                className="md:hidden overflow-x-scroll snap-x snap-mandatory scrollbar-hide flex gap-0"
                 onScroll={(e) => {
                   if (isScrollingProgrammatically.current) return;
                   
@@ -121,14 +125,19 @@ export default function DoctorLanding() {
 
               {/* Desktop: Carousel with Buttons */}
               <div className="hidden md:block relative overflow-hidden">
-                <Image
-                  src={carouselImages[currentImageIndex]}
-                  alt="Dottoressa Alice Letizia Andreoli"
-                  width={1200}
-                  height={600}
-                  className="w-full max-w-5xl mx-auto rounded-lg h-96 lg:h-[500px] object-cover transition-opacity duration-500"
-                  priority
-                />
+                {carouselImages.map((image, index) => (
+                  <Image
+                    key={index}
+                    src={image}
+                    alt="Dottoressa Alice Letizia Andreoli"
+                    width={1200}
+                    height={600}
+                    className={`w-full max-w-5xl mx-auto rounded-lg h-96 lg:h-[500px] object-cover transition-opacity duration-700 ${
+                      index === currentImageIndex ? 'opacity-100' : 'opacity-0 absolute inset-0'
+                    }`}
+                    priority={index === 0}
+                  />
+                ))}
                 
                 {/* Navigation Buttons - Desktop only */}
                 <button
@@ -157,7 +166,22 @@ export default function DoctorLanding() {
                   <button
                     key={index}
                     onClick={() => {
-                      scrollToImage(index);
+                      // Mobile: scroll manuale
+                      if (window.innerWidth < 768 && carouselRef.current) {
+                        isScrollingProgrammatically.current = true;
+                        const itemWidth = carouselRef.current.offsetWidth;
+                        carouselRef.current.scrollTo({
+                          left: itemWidth * index,
+                          behavior: 'smooth'
+                        });
+                        setTimeout(() => {
+                          isScrollingProgrammatically.current = false;
+                          setCurrentImageIndex(index);
+                        }, 100);
+                      } else {
+                        // Desktop: cambia indice direttamente
+                        setCurrentImageIndex(index);
+                      }
                     }}
                     className={`w-2 h-2 rounded-full transition-all duration-300 ${
                       index === currentImageIndex 
@@ -189,12 +213,6 @@ export default function DoctorLanding() {
             >
               Prenota Consulto
               <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
-            </button>
-            <button 
-              onClick={() => scrollToSection('filosofia')}
-              className="w-full sm:w-auto px-8 py-4 bg-transparent text-white border border-white/30 rounded-lg font-medium text-base hover:bg-white/10 transition-all duration-200"
-            >
-              Scopri di più
             </button>
           </div>
         </div>
